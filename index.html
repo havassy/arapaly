@@ -65,7 +65,7 @@ body[data-view="basic"] .transport{gap:8px}
 </svg>
 <div class="transport"><button id="play" class="primary" type="button" aria-pressed="false">Indítás</button><button id="restart" type="button">Újrakezdés</button><button id="toggleSystem" type="button">Köztes tömegarányra váltás</button><button id="openDetails" type="button">Részletek</button><button id="backToBasic" type="button" hidden>Alapnézet</button><label class="speed" for="speed">Animáció sebessége <input id="speed" type="range" min="0.25" max="3" value="1" step="0.25"><output id="speedValue">1×</output></label></div>
 </div>
-<p id="orbitCaption" class="orbit-caption">Az aktuális beállításokkal mindkét égitest középpontja körpályán mozog.</p>
+<p id="orbitCaption" class="orbit-caption">A beállítások a Részletek nézetben módosíthatók. Az ábra nem méretarányos.</p>
 <div class="legend-row"><span class="earth-key">Föld középpontjának pályája</span><span class="moon-key">Hold középpontjának pályája</span><span class="center-key">Tömegközéppont</span></div>
 </div>
 <div id="systemPanel" class="system-column" hidden>
@@ -178,9 +178,7 @@ function updateReadouts(){
   const ideal=model.q>=REAL_Q-.0000001&&model.q<=1+.0000001;
   $('ratio').setAttribute('aria-description',ideal?'':'Egyedi tömegarány. A csúszka mozgatása visszalép az 1:1 és a valódi arány közötti tartományba.');
   updatePhysical();lastVectorKey='';
-  setText('orbitCaption',currentView==='basic'&&basicPreset==='middle'?
-    'A piros pont a nagyított földkorongon belül látszik; valódi földmérettel számolva kívül lenne.':
-    Math.abs(model.q-1)<1e-8?'Az aktuális beállításokkal a két égitest közös pályakörön, átellenes helyzetben kering.':'Az aktuális beállításokkal mindkét égitest középpontja körpályán mozog.');
+  setText('orbitCaption','A beállítások a Részletek nézetben módosíthatók. Az ábra nem méretarányos.');
   updateView();draw();
 }
 function updateMasses(earthMass,moonMass){
