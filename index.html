@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Offline Föld–Hold szimuláció: változtatható tömegek, méretek, közös tömegközéppont, körpályák és egyensúlyi árapály.">
+<title>A dagály kialakulása</title>
+<style>
+:root{color-scheme:light;--ink:#152839;--sub:#536574;--blue:#005dba;--border:#ccd5dc;--red:#e32732;--bg:#edf0f3}
+*{box-sizing:border-box}html{overflow-anchor:none;scrollbar-gutter:stable}body{margin:0;overflow-anchor:none;background:var(--bg);color:var(--ink);font:16px/1.4 Arial,Helvetica,sans-serif}[hidden]{display:none!important}
+main{max-width:1800px;margin:0 auto;padding:14px 18px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}h1{font-size:clamp(23px,2.2vw,30px);line-height:1.15;margin:0 0 4px}header p{margin:0;color:var(--sub);font-size:15px}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr) minmax(285px,1fr);gap:18px;align-items:start}.animation-column,.system-column,.settings-column{min-width:0;overflow-anchor:none}.animation-column{display:flex;flex-direction:column;gap:7px}
+.stage-wrap{background:#000;border:1px solid #3b4550;border-radius:3px;overflow:hidden;overflow-anchor:none;display:grid;grid-template-rows:minmax(0,1fr) auto}.stage{display:block;width:100%;height:auto;aspect-ratio:1;background:#000;overflow:hidden;overflow-anchor:none;contain:layout paint}.stage *{overflow-anchor:none}.stage text{font-family:Arial,Helvetica,sans-serif}.stage-label{font-size:16px;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px;stroke-linejoin:round}
+.transport{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:9px;background:#dfe5ea;border-top:1px solid #43505b}.transport .speed{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:14px}.transport .speed input{width:75px;flex:0 0 75px}.transport .speed output{min-width:32px;text-align:right}.section{border-bottom:1px solid var(--border);padding:0 0 10px;margin-bottom:10px}h2,legend{font-size:17px;line-height:1.25;font-weight:700;margin:0 0 7px}fieldset{padding:0;border:0;min-width:0;margin:0}label{cursor:pointer}button{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1px solid #9aa9b5;border-radius:4px;min-height:36px;padding:6px 10px}button:hover{background:#e7eff6}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.primary:hover{background:#004b96}button:focus-visible,input:focus-visible{outline:3px solid #e58b00;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.presets{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.presets button{font-size:14px;flex:1;white-space:nowrap}input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer;margin:5px 0;min-height:22px}input[type=number]{width:94px;padding:5px 6px;font:inherit;border:1px solid #9aa9b5;border-radius:3px;background:white;color:var(--ink)}.control-head{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:22px}.control-head label{font-size:14px;font-weight:700}.control-head output{font-size:14px;font-variant-numeric:tabular-nums}.range-ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}.ratio{font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 3px;min-height:30px}.quiet{color:var(--sub);font-size:14px}.control{margin-top:8px}.check{display:flex;align-items:flex-start;gap:7px;font-size:14px;margin:7px 0}.check input{margin:2px 0 0;width:17px;height:17px;accent-color:var(--blue);flex:none}.check .quiet{display:block}.radio-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.radio-row label{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid #a8b5c0;border-radius:4px;background:#fff;font-size:14px;min-height:34px}.radio-row label:has(input:checked){border-color:var(--blue);background:#e3effa;color:#034c91}.radio-row input{accent-color:var(--blue);margin:0}
+.metrics{margin:10px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;font-size:14px}.metrics dt,.metrics dd{margin:0}.metrics dd{font-variant-numeric:tabular-nums;text-align:right;font-weight:700;white-space:nowrap}.physical{background:#fff;border:1px solid var(--border);padding:10px;border-radius:4px;margin:12px 0 0}.physical h3{font-size:15px;line-height:1.3;margin:0 0 5px}.physical svg{width:100%;height:auto;display:block;max-height:100px}.physical p{font-size:14px;line-height:1.4;margin:5px 0 0;min-height:60px}.status{color:#044e83;font-weight:700}.orbit-caption{margin:0;font-size:14px;line-height:1.35;color:var(--sub);min-height:38px;overflow-anchor:none}.legend-row{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--sub);min-height:38px;align-content:start}.legend-row span:before{content:"";display:inline-block;width:17px;height:0;border-top:2px dashed #647b8e;vertical-align:middle;margin-right:4px}.legend-row .earth-key:before{border-color:#087de5}.legend-row .moon-key:before{border-color:#8d9398}.legend-row .center-key:before{height:7px;width:7px;border:0;border-radius:50%;background:var(--red)}.validation{font-size:13px;color:#a31818;min-height:0;margin-top:4px}.validation:empty{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}a{color:#075996}
+dialog{padding:0;width:min(850px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);border:1px solid #879aaa;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 16px 60px #0005;margin:auto;overflow:hidden;overscroll-behavior:contain}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#11233299}.dialog-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--border);flex:none}.dialog-header h2{margin:0;font-size:22px}.dialog-body{padding:0 22px 20px;overflow:auto;overscroll-behavior:contain;min-height:0;overflow-anchor:none}.dialog-body h3{font-size:18px;margin:20px 0 8px}.dialog-body p{margin:9px 0}.dialog-body li+li{margin-top:5px}.dialog-body ul{padding-left:22px}.math{font:17px/1.6 Georgia,serif;overflow-wrap:anywhere}.gain-note{font-variant-numeric:tabular-nums}.credit{border-top:1px solid var(--border);padding-top:10px;color:var(--sub);font-size:13px}body:has(dialog[open]){overflow:hidden}
+@media(min-width:1100px) and (min-height:600px){html,body{height:100%;overflow:hidden}main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 16px}header{flex:none}.layout{flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr) minmax(285px,1fr)}.animation-column{min-height:0}.stage-wrap{flex:1;min-height:0}.stage{width:100%;height:100%;min-height:0;aspect-ratio:auto}.system-column,.settings-column{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.orbit-caption,.legend-row{flex:none}.system-column .section{border:0}.transport{flex-wrap:nowrap}.transport button{font-size:14px}.transport .speed{font-size:13px}.transport .speed input{width:65px;flex-basis:65px}.physical svg{max-height:112px}}
+@media(min-width:1100px) and (min-height:600px) and (max-height:700px){main{padding:9px 12px}header{margin-bottom:8px}h1{font-size:25px}header p{font-size:14px}.layout{gap:12px}.section{padding-bottom:7px;margin-bottom:7px}.control{margin-top:5px}.check{margin:5px 0}input[type=range]{margin:3px 0;min-height:20px}.physical p{min-height:60px}.orbit-caption{min-height:38px}.radio-row label{min-height:32px;padding:4px}.transport .speed{gap:4px}.transport .speed input{width:50px;flex-basis:50px}}
+@media(max-width:1099px){main{max-width:1000px;padding:12px}.layout{grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:14px}.animation-column{grid-row:1/3}.system-column{grid-column:2}.settings-column{grid-column:2}.stage-wrap{position:static}.transport .speed{margin-left:0;width:100%;justify-content:space-between}.transport .speed input{width:90px;flex-basis:90px}.orbit-caption{min-height:0}.legend-row{min-height:0}}
+@media(max-width:720px){header{align-items:flex-start;gap:10px}h1{font-size:24px}header p{font-size:14px}header button{font-size:14px}.layout{grid-template-columns:1fr}.animation-column,.system-column,.settings-column{grid-column:auto;grid-row:auto}.stage-wrap{max-width:600px;width:100%;align-self:center}.transport .speed{width:auto;flex:1}.physical svg{max-height:110px}.physical p{min-height:0}}
+@media(max-width:420px){main{padding:10px}header{flex-wrap:wrap}.transport{flex-wrap:wrap}.transport button{flex:1}.transport .speed{flex:auto;width:100%}.transport .speed input{width:80px;flex-basis:80px}.stage-label{font-size:19px}.dialog-header{padding:12px}.dialog-header h2{font-size:19px}.dialog-body{padding:0 14px 14px}}
+@media print{html,body{height:auto;overflow:visible}main{height:auto;display:block}.layout{display:block}.stage-wrap{width:600px;max-width:100%}.transport,header>button{display:none}.stage{height:auto;aspect-ratio:1}.system-column,.settings-column{overflow:visible}dialog:not([open]){display:none}}
+
+/* The home view has only the scene, its transport controls and the existing legend. */
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#subtitle{min-height:21px}#toggleSystem{width:214px;flex:0 0 214px;white-space:nowrap}#openDetails{white-space:nowrap}#play{min-width:68px}
+body[data-view="basic"] main{max-width:1280px}
+body[data-view="basic"] .layout{display:flex;align-items:stretch}
+body[data-view="basic"] .animation-column{width:100%;grid-column:auto;grid-row:auto}
+body[data-view="basic"] .transport{gap:8px}
+@media(min-width:720px) and (min-height:480px){
+  html:has(body[data-view="basic"]),body[data-view="basic"]{height:100%;overflow:hidden}
+  body[data-view="basic"] main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 16px}
+  body[data-view="basic"] header{flex:none}
+  body[data-view="basic"] .layout{flex:1;min-height:0}
+  body[data-view="basic"] .animation-column{min-height:0}
+  body[data-view="basic"] .stage-wrap{flex:1;min-height:0;max-width:none}
+  body[data-view="basic"] .stage{width:100%;height:100%;min-height:0;aspect-ratio:auto}
+  body[data-view="basic"] .orbit-caption,body[data-view="basic"] .legend-row{flex:none;min-height:38px}
+  body[data-view="basic"] .transport{flex-wrap:nowrap}
+  body[data-view="basic"] .transport .speed{margin-left:auto;width:auto;flex:none;font-size:14px}
+  body[data-view="basic"] .transport .speed input{width:75px;flex-basis:75px}
+}
+@media(max-width:850px){body[data-view="basic"] .transport{flex-wrap:wrap}body[data-view="basic"] .transport .speed{width:100%;margin-left:0;justify-content:flex-end}}
+@media(max-width:420px){#subtitle{min-height:42px}#toggleSystem{width:214px;flex:1 0 214px}#openDetails{flex:1}body[data-view="basic"] .transport .speed{justify-content:space-between}}
+
+</style>
+</head>
+<body data-view="basic">
+<main>
+<header><div><h1>A dagály kialakulása</h1><p id="subtitle" aria-live="polite">Valódi Föld–Hold rendszer</p></div><div id="headerActions" class="header-actions" hidden><button id="openExplanations" type="button" aria-haspopup="dialog" aria-controls="explanations">Források, megjegyzések</button></div></header>
+<div class="layout">
+<div class="animation-column">
+<div class="stage-wrap">
+<svg id="scene" class="stage" viewBox="0 0 600 600" role="img" aria-labelledby="sceneTitle sceneDescription">
+<title id="sceneTitle">Változtatható Föld–Hold rendszer</title><desc id="sceneDescription">A Föld és a Hold közös, piros ponttal jelölt tömegközéppontjuk körül keringenek. A szaggatott körök a középpontjaik pályáit mutatják.</desc>
+<defs><clipPath id="earthClip"><circle r="1"/></clipPath><clipPath id="moonClip"><circle r="1"/></clipPath></defs>
+<rect width="600" height="600" fill="#000"/>
+<g id="orbits" fill="none" stroke-width="1.2"><circle id="earthOrbit" cx="300" cy="304" r="3" stroke="#258bef" stroke-dasharray="5 5"/><circle id="moonOrbit" cx="300" cy="304" r="250" stroke="#a4a4a4" stroke-dasharray="5 5"/></g>
+<line id="connectingLine" stroke="#727e8a" stroke-width="1" stroke-dasharray="3 5"/>
+<g id="earthBody"><path id="water" fill="#0099ff" fill-opacity=".66" stroke="#25aaff" stroke-width="1"/><g id="earthSpin"><image id="earthImage" x="-1" y="-1" width="2" height="2" clip-path="url(#earthClip)" href="data:image/jpeg;base64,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"/></g><circle id="earthOutline" fill="none" stroke="none"/></g>
+<g id="moonBody"><image id="moonImage" x="-1" y="-1" width="2" height="2" clip-path="url(#moonClip)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALIAAACyCAYAAADmipVoAAAEB0lEQVR4nO3cYW7TUBBF4e5/OYBaJGBtoFS4KilpYvsl9834O9IRv1qR8dFoBG6fngAAAAAAAAAAAAAAAAAAAIA6/Pj56/fy5+KXr99W+f5r339P4G6cInt++b461q2eRw6sZuuGfVTc6flgYmYM95aw03PDBFSMV9R4pVO8l4IWdWO6B2xLN+eIAQu6EQIWdGkELOjSCFjQ5RHxPtPP7/AIeJy2cwgR38f0cz0MAr6/tvOdEbGYy5N+sEf09Npq+rm3wRbOm26gPCKeR6fGRkQ8n2JeiYjnVcw3IuL5FfMVRFxHMV9AxPUU8xkirquY/yLi+orZ/9i1Md1RlPTwKebdpIdOMe/GXdzXw9zLIu7vIWJOD5mPMd3ZXUkPl2LejZPieLY8MdJDZcZ0d0NJD5Ni3o2Tgi1OjPQQOYfpDndhG3Ox9FZOD49zme5xE7Yxzy25ldND45ymu1yFbcxLltrK6WFxbtN93oRtzGuW2MrpIbGG6U4/xTbmrU69lYXMW5065PRwWMt0r//FNuZap9zK6aGwpuluP5AeCGua7vYfnBXc6lTnRXoYrG263zfSg2Bt0/2+4qzgXqc4L4TMvU4RcnoI7GG6YyFziNGInRUcZfS8EDJHKWS2MBpy+sOzl0JmCyMROys42th5kf7g7GUkYhuZo41sZCFztEJmCyMhpz80eypktlDIbKGQ2UIhs4VCZguFzBYKmS0UMlsoZLZQyGyhkNnCh4fspSGO1ttvbKGQ2UI/6sQWRiK2kTlaG5ktjEQsZI42FvLzy/f4h2cPTy3FQnYnc5R+iSFbGP+t9ekBsIfRiIXMUaY7dl5wt/GzQsgc4RQhPzkvuNN0v2+kB8Hapvt9w3nBrU5zViykB8Kaprv9QHogrGm62w84L7jW6c6KhfRgWMt0rxdJD4Z1jL7tdg3nBW912rNiIT0g1jDd6VVsZV5z+m28kB4U5zbd583YyrxkmW28kB4Y5zTd5WpsZZ5bbhsvpAfHuUz3uBlbmYtlt/FCeoCcw3SHu7GVWX4bL4j5uE79TsUW0gNlxnR3w7GVj2ebk+Icv/TwOLY7Kc5JD5iPMd3Z3XFi9LftSXGOmPt6mIgX3Mv9bH8XXyI9eI413VOU9PAp4iG4l+t7uLv4EmKuq4jPEHM9RXwBMddRxFcQ8/yK+EbEPK8iXomY51PEGxHzPIp4AOmHeHTTz78V3s0QcRucGo/TKXFnxCziVqQfdkcP+xpmGtt5nLbwBKQjqKwtPBm283pt4YkRtIBbIWgBt0LQAm7FEYMWcGNOD7dz1Kd/hRDwwegUtHjxSsWoxYtPmfX8WP5e6fmgKEtAj4zbrYuHsES2J/L3X/v+ewIAAAAAAAAAAAAAAAAArvAHhATL/fZimEoAAAAASUVORK5CYII="/><circle id="moonOutline" fill="none" stroke="none"/></g>
+<g id="vectors" stroke-linecap="round" fill="none" stroke-width="1.6"></g>
+<g id="centerMark"><circle cx="300" cy="304" r="6" fill="#000" fill-opacity=".55" stroke="#fff" stroke-width=".9"/><circle cx="300" cy="304" r="3.5" fill="#ff2737"/><path d="M289 304h7m8 0h7M300 293v7m0 8v7" stroke="#ff525c" stroke-width="1.3"/></g>
+<text id="earthLabel" class="stage-label">Föld</text><text id="moonLabel" class="stage-label">Hold</text>
+</svg>
+<div class="transport"><button id="play" class="primary" type="button" aria-pressed="false">Indítás</button><button id="restart" type="button">Újrakezdés</button><button id="toggleSystem" type="button">Köztes tömegarányra váltás</button><button id="openDetails" type="button">Részletek</button><button id="backToBasic" type="button" hidden>Alapnézet</button><label class="speed" for="speed">Animáció sebessége <input id="speed" type="range" min="0.25" max="3" value="1" step="0.25"><output id="speedValue">1×</output></label></div>
+</div>
+<p id="orbitCaption" class="orbit-caption">Az aktuális beállításokkal mindkét égitest középpontja körpályán mozog.</p>
+<div class="legend-row"><span class="earth-key">Föld középpontjának pályája</span><span class="moon-key">Hold középpontjának pályája</span><span class="center-key">Tömegközéppont</span></div>
+</div>
+<div id="systemPanel" class="system-column" hidden>
+<section class="section"><h2>Tömegarány</h2><div class="ratio" id="ratioValue" aria-live="polite">81,3 : 1</div><div class="quiet">Föld : Hold</div><label class="sr-only" for="ratio">Átmenet az azonos tömegektől a valódi Föld–Hold tömegarányig</label><input id="ratio" type="range" min="0" max="1000" step="1" value="1000"><div class="range-ends"><span>Azonos tömegek</span><span>Valódi tömegarány</span></div><div class="presets"><button id="equalPreset" type="button">Azonos tömegek</button><button id="realPreset" type="button">Valódi rendszer</button></div>
+<dl class="metrics"><dt>Tömegközéppont a Föld közepétől</dt><dd id="earthDistance"></dd><dt>Tömegközéppont a Hold közepétől</dt><dd id="moonDistance"></dd><dt>Egy keringés időtartama</dt><dd id="period"></dd></dl>
+<div class="physical"><h3>A tömegközéppont valódi, távolságarányos helyzete</h3><svg id="physicalView" viewBox="0 0 310 98" role="img" aria-labelledby="physicalTitle"><title id="physicalTitle">A tömegközéppont helyzete a Föld valódi sugarához képest.</title><line id="physicalLine" y1="49" y2="49" stroke="#99a7b2" stroke-width="1.5"/><circle id="physicalEarth" cy="49" fill="#066bd8" stroke="#003e80"/><circle id="physicalEarthCenter" cy="49" r="2" fill="#fff"/><circle id="physicalCenter" cy="49" r="4" fill="#e32732" stroke="#fff" stroke-width="1"/><text x="10" y="94" font-size="12" fill="#536574">kék: Föld · piros: tömegközéppont</text></svg><p id="physicalStatus" class="status" aria-live="polite"></p></div></section>
+</div>
+<div id="settingsPanel" class="settings-column" hidden>
+<section class="section"><h2>Tömegek és méretek</h2>
+<div class="control"><div class="control-head"><label for="massEarth">Föld tömege</label><div><input id="massEarthNumber" aria-label="Föld tömege földtömegben" type="number" min="0.1" max="2" step="0.001" value="1"> <span class="quiet">M⊕</span></div></div><input id="massEarth" aria-label="Föld tömegének csúszkája" type="range" min="0.1" max="2" step="0.001" value="1"></div>
+<div class="control"><div class="control-head"><label for="massMoon">Hold tömege</label><div><input id="massMoonNumber" aria-label="Hold tömege földtömegben" type="number" min="0.001" max="2" step="0.000001" value="0.012300"> <span class="quiet">M⊕</span></div></div><input id="massMoon" aria-label="Hold tömegének csúszkája" type="range" min="0" max="1000" step="1" value="330"></div>
+<label class="check"><input id="linkSize" type="checkbox"><span>A méret kövesse a tömeget <span class="quiet">(az adott test sűrűsége állandó)</span></span></label>
+<div class="control"><div class="control-head"><label for="radiusEarth">Föld mérete</label><output id="radiusEarthValue">100%</output></div><input id="radiusEarth" type="range" min="40" max="200" step="1" value="100"></div>
+<div class="control"><div class="control-head"><label for="radiusMoon">Hold mérete</label><output id="radiusMoonValue">100%</output></div><input id="radiusMoon" type="range" min="25" max="650" step="1" value="100"></div>
+<div id="validation" class="validation" role="alert"></div></section>
+<section class="section"><fieldset><legend>Szemléltetés</legend><div class="radio-row"><label><input type="radio" name="mode" value="orbit"> Keringés</label><label><input type="radio" name="mode" value="gravity"> Hold gravitációja</label><label><input type="radio" name="mode" value="inertia"> Tehetetlenségi erő</label><label><input type="radio" name="mode" value="tide" checked> Árapály</label></div></fieldset><label class="check"><input id="showOrbits" type="checkbox" checked><span>Pályák és összekötő egyenes</span></label><label class="check"><input id="showVectors" type="checkbox"><span>Gyorsulásvektorok a Föld körül</span></label><div id="vectorLegend" class="quiet" hidden></div><label class="check"><input id="spinEarth" type="checkbox" checked><span>A Föld saját tengely körüli forgása</span></label><dl class="metrics" id="tideMetrics"><dt>Elméleti dagály a Hold irányában</dt><dd id="tideHeight"></dd></dl></section>
+
+</div></div>
+
+
+<dialog id="explanations" aria-labelledby="explanationsTitle">
+<div class="dialog-header"><h2 id="explanationsTitle">Források, megjegyzések</h2><button id="closeExplanations" type="button" autofocus>Bezárás</button></div>
+<div class="dialog-body">
+<h3>Források</h3>
+<p>Az eredeti „Tidal Bulges (Equilibrium Tide Theory)” Flash-szimuláció és beágyazott föld- és holdgrafikái: Louis E. Keiner, Coastal Carolina University.</p>
+<ul>
+<li><a href="https://science.nasa.gov/moon/tides/" target="_blank" rel="noopener noreferrer">NASA – Tides:</a> képes áttekintés az árapályról.</li>
+<li><a href="https://tidesandcurrents.noaa.gov/restles3.html" target="_blank" rel="noopener noreferrer">NOAA – Az árapálykeltő hatások:</a> a gravitáció, a víz átrendeződése és a két dagályhullám részletesebb magyarázata.</li>
+<li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" target="_blank" rel="noopener noreferrer">NASA – Moon Fact Sheet:</a> a felhasznált tömegek, sugarak és pályaadatok.</li>
+<li><a href="https://arxiv.org/abs/1506.04085" target="_blank" rel="noopener noreferrer">Matsuda–Isaka–Boffin tanulmánya:</a> tanári háttéranyag az árapály és a centrifugális erő kapcsolatáról.</li>
+</ul>
+
+<h3>Megjegyzések</h3>
+<h4>Méretarányok</h4>
+<p>Az égitestek mérete, a köztük lévő távolság és a dagályhullámok magassága nem közös méretarányú. A korongokat és a hullámokat felnagyítottuk, hogy jól megfigyelhetők legyenek. A középpontok helyét és pályáik egymáshoz viszonyított sugarát a beállított tömegek adják.</p>
+
+<h4>Miben egyszerűsít a modell?</h4>
+<p>A program körpályákat és azonnal alkalmazkodó, az egész Földet beborító óceánt feltételez. A valódi holdpálya nem pontos kör. A partvonalakat, a vízmélység változásait, a súrlódást, az árapály késését és a szilárd Föld deformációját nem számítjuk ki. A Nap is kelt árapályt; itt csak a Hold hatását vizsgáljuk. A számított körpályás keringési idő a valódi Hold keringési idejétől kissé eltér.</p>
+
+<h4>A keringés képletei</h4>
+<p>A két középpont távolsága a számításban végig 384 400 km. Ha d ezt a távolságot, m<sub>F</sub> és m<sub>H</sub> a két tömeget jelenti, akkor a tömegközépponttól mért pályasugarak:</p>
+<p class="math">r<sub>F</sub> = d · m<sub>H</sub> / (m<sub>F</sub> + m<sub>H</sub>)<br>r<sub>H</sub> = d · m<sub>F</sub> / (m<sub>F</sub> + m<sub>H</sub>)</p>
+<p>A közös szögsebességet a gravitáció határozza meg. G a gravitációs állandó:</p>
+<p class="math">ω² = G · (m<sub>F</sub> + m<sub>H</sub>) / d³</p>
+<p>A csúszkák módosításakor a program az új beállításokhoz tartozó körpályákat számítja ki. Nem azt modellezi, hogyan változik meg egy égitest tömege a természetben.</p>
+</div></dialog>
+
+<noscript><p>A szimuláció futtatásához engedélyezni kell a JavaScriptet a böngészőben.</p></noscript>
+</main>
+<script>
+'use strict';
+/* MODEL_START */
+const PHYSICS = Object.freeze({G:6.67430e-11,earthMass:5.9724e24,moonMass:7.346e22,earthRadius:6371e3,moonRadius:1737.4e3,distance:384400e3,day:86400,earthSpin:86164.1});
+const REAL_Q=PHYSICS.moonMass/PHYSICS.earthMass;
+function systemModel(earthUnits,moonUnits,earthSize=1,moonSize=1){
+  if(![earthUnits,moonUnits,earthSize,moonSize].every(v=>Number.isFinite(v)&&v>0))throw new RangeError('Positive masses and radii are required');
+  const mE=earthUnits*PHYSICS.earthMass,mM=moonUnits*PHYSICS.earthMass,M=mE+mM,d=PHYSICS.distance;
+  const rE=d*mM/M,rM=d*mE/M,omega=Math.sqrt(PHYSICS.G*M/d**3),RE=PHYSICS.earthRadius*earthSize,RM=PHYSICS.moonRadius*moonSize;
+  return {mE,mM,rE,rM,omega,period:2*Math.PI/omega,RE,RM,q:mM/mE,tidalHeight:(mM/mE)*RE**4/d**3};
+}
+function bodyPositions(model,theta){const c=Math.cos(theta),s=-Math.sin(theta);return {earth:{x:-model.rE*c,y:-model.rE*s},moon:{x:model.rM*c,y:model.rM*s}};}
+function moonGravity(model,x,y){const dx=PHYSICS.distance-x,dy=-y,k=PHYSICS.G*model.mM/Math.hypot(dx,dy)**3;return {x:k*dx,y:k*dy};}
+function tidalAcceleration(model,x,y){const g=moonGravity(model,x,y);return {x:g.x-PHYSICS.G*model.mM/PHYSICS.distance**2,y:g.y};}
+function tideElevation(model,psi){return model.tidalHeight*(3*Math.cos(psi)**2-1)/2;}
+function ratioToSlider(q){return Math.max(0,Math.min(1000,1000*Math.log(q)/Math.log(REAL_Q)));}
+function sliderToRatio(value){return Math.exp(Math.log(REAL_Q)*value/1000);}
+/* MODEL_END */
+const $=id=>document.getElementById(id);
+const state={earthMass:1,moonMass:REAL_Q,earthSize:1,moonSize:1,moonDrawScale:1,theta:0,spin:0,mode:'tide',running:false,speed:1,linkSize:false,showOrbits:true,showVectors:false,spinEarth:true};
+// The original pictures include different amounts of black/transparent padding.
+// Compensate for this in the equal-size preset so the visible discs really match.
+const EARTH_IMAGE_FILL=0.9522058823529411,MOON_IMAGE_FILL=0.8426966292134831;
+const EQUAL_MOON_SIZE=PHYSICS.earthRadius/PHYSICS.moonRadius;
+const EQUAL_MOON_DRAW_SCALE=2*EARTH_IMAGE_FILL/(MOON_IMAGE_FILL*EQUAL_MOON_SIZE);
+const BASIC_PRESETS=['real','middle','equal'];
+const BASIC_TITLES={real:'Valódi Föld–Hold rendszer',middle:'Köztes tömegarányú rendszer (7,5 : 1)',equal:'Két azonos tömegű égitest rendszere'};
+const BASIC_ACTIONS={real:'Valódi rendszerre váltás',middle:'Köztes tömegarányra váltás',equal:'Azonos tömegekre váltás'};
+let currentView='basic',basicPreset='real',basicSnapshot=null,detailsSnapshot=null;
+const fmt=(n,d=0)=>new Intl.NumberFormat('hu-HU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+const setAttrs=(node,attrs)=>{for(const [name,value]of Object.entries(attrs)){const next=String(value);if(node.getAttribute(name)!==next)node.setAttribute(name,next);}};
+const setText=(id,text)=>{const node=$(id);if(node.textContent!==text)node.textContent=text;};
+let model=systemModel(1,REAL_Q),lastTime=null,lastPhysicalText='',lastVectorKey='';
+const BASE_PERIOD=systemModel(1,REAL_Q).period;
+function updatePhysical(){
+  const scale=Math.min(32/model.RE,205/(model.rE+model.RE));
+  const x=50,y=49,bx=x+model.rE*scale;
+  setAttrs($('physicalEarth'),{cx:x,r:model.RE*scale});setAttrs($('physicalEarthCenter'),{cx:x});setAttrs($('physicalCenter'),{cx:bx});setAttrs($('physicalLine'),{x1:x,x2:bx});
+  const delta=model.rE-model.RE;
+  const status=Math.abs(delta)<1000?'A tömegközéppont a Föld felszínétől kevesebb mint 1 km-re van.':delta<0?`A tömegközéppont a Föld belsejében, ${fmt(Math.abs(delta)/1000)} km-rel a felszín alatt van.`:`A tömegközéppont a Földön kívül, ${fmt(delta/1000)} km-rel a felszín fölött van.`;
+  if(status!==lastPhysicalText){setText('physicalStatus',status);lastPhysicalText=status;}
+  setText('physicalTitle',`${status} A Föld középpontjától ${fmt(model.rE/1000)} km-re, a Hold felé.`);
+}
+function updateReadouts(){
+  $('validation').textContent='';$('massEarthNumber').removeAttribute('aria-invalid');$('massMoonNumber').removeAttribute('aria-invalid');
+  model=systemModel(state.earthMass,state.moonMass,state.earthSize,state.moonSize);
+  const ratio=1/model.q;
+  $('ratioValue').textContent=ratio>=1?`${fmt(ratio,Math.abs(ratio-Math.round(ratio))<.0005?0:1)} : 1`:`1 : ${fmt(1/ratio,1)}`;
+  $('ratio').value=String(ratioToSlider(model.q));$('ratio').setAttribute('aria-valuetext',$('ratioValue').textContent+' (Föld : Hold)');
+  $('earthDistance').textContent=fmt(model.rE/1000)+' km';$('moonDistance').textContent=fmt(model.rM/1000)+' km';$('period').textContent=fmt(model.period/PHYSICS.day,2)+' nap';
+  $('massEarth').value=state.earthMass;$('massEarthNumber').value=Number(state.earthMass.toFixed(6));
+  $('massMoon').value=1000*Math.log(state.moonMass/.001)/Math.log(2000);$('massMoonNumber').value=Number(state.moonMass.toFixed(6));
+  for(const body of ['Earth','Moon']){const size=state[body==='Earth'?'earthSize':'moonSize'],range=$('radius'+body);range.min=Math.min(body==='Earth'?40:25,Math.floor(size*100));range.max=Math.max(body==='Earth'?200:650,Math.ceil(size*100));range.value=size*100;$('radius'+body+'Value').textContent=fmt(size*100)+'%';range.disabled=state.linkSize;}
+  $('tideMetrics').hidden=state.mode!=='tide';
+  $('tideHeight').textContent=model.tidalHeight<1?fmt(model.tidalHeight*100,2)+' cm':fmt(model.tidalHeight,2)+' m';
+  $('linkSize').checked=state.linkSize;
+  for(const id of ['showOrbits','showVectors','spinEarth'])$(id).checked=state[id];
+  for(const radio of document.querySelectorAll('input[name=mode]'))radio.checked=radio.value===state.mode;
+  $('speed').value=state.speed;setText('speedValue',fmt(state.speed,Number.isInteger(state.speed)?0:2)+'×');
+  $('play').textContent=state.running?'Szünet':'Indítás';$('play').setAttribute('aria-pressed',String(state.running));
+  const ideal=model.q>=REAL_Q-.0000001&&model.q<=1+.0000001;
+  $('ratio').setAttribute('aria-description',ideal?'':'Egyedi tömegarány. A csúszka mozgatása visszalép az 1:1 és a valódi arány közötti tartományba.');
+  updatePhysical();lastVectorKey='';
+  setText('orbitCaption',currentView==='basic'&&basicPreset==='middle'?
+    'A piros pont a nagyított földkorongon belül látszik; valódi földmérettel számolva kívül lenne.':
+    Math.abs(model.q-1)<1e-8?'Az aktuális beállításokkal a két égitest közös pályakörön, átellenes helyzetben kering.':'Az aktuális beállításokkal mindkét égitest középpontja körpályán mozog.');
+  updateView();draw();
+}
+function updateMasses(earthMass,moonMass){
+  if(state.linkSize){state.earthSize*=Math.cbrt(earthMass/state.earthMass);state.moonSize*=Math.cbrt(moonMass/state.moonMass);}
+  state.earthMass=earthMass;state.moonMass=moonMass;updateReadouts();
+}
+function choosePreset(equal,resetPhase=true){
+  state.earthMass=1;state.moonMass=equal?1:REAL_Q;state.earthSize=1;state.moonSize=equal?EQUAL_MOON_SIZE:1;
+  state.moonDrawScale=equal?EQUAL_MOON_DRAW_SCALE:1;state.linkSize=false;
+  if(resetPhase){state.theta=0;state.spin=0;}
+  $('validation').textContent='';updateReadouts();
+}
+function chooseIntermediatePreset(resetPhase=true){
+  state.earthMass=1;state.moonMass=1/7.5;state.earthSize=1;state.moonSize=1;state.moonDrawScale=1;state.linkSize=false;
+  if(resetPhase){state.theta=0;state.spin=0;}
+  updateReadouts();
+}
+function updateView(){
+  const basic=currentView==='basic';
+  document.body.dataset.view=currentView;
+  $('systemPanel').hidden=basic;$('settingsPanel').hidden=basic;$('headerActions').hidden=basic;
+  $('toggleSystem').hidden=!basic;$('openDetails').hidden=!basic;$('backToBasic').hidden=basic;
+  setText('subtitle',basic?BASIC_TITLES[basicPreset]:'Két égitest keringése a közös tömegközéppont körül.');
+  const next=BASIC_PRESETS[(BASIC_PRESETS.indexOf(basicPreset)+1)%BASIC_PRESETS.length];
+  setText('toggleSystem',BASIC_ACTIONS[next]);
+}
+function openDetails(){
+  basicSnapshot={...state};
+  if(detailsSnapshot)Object.assign(state,detailsSnapshot);
+  currentView='details';lastTime=null;lastVectorKey='';updateReadouts();
+  window.scrollTo(0,0);$('backToBasic').focus({preventScroll:true});
+}
+function backToBasic(){
+  detailsSnapshot={...state};
+  Object.assign(state,basicSnapshot);currentView='basic';lastTime=null;lastVectorKey='';updateReadouts();
+  window.scrollTo(0,0);$('openDetails').focus({preventScroll:true});
+}
+function pathArrow(x,y,dx,dy){
+  const len=Math.hypot(dx,dy);if(len<.15)return '';
+  const ex=x+dx,ey=y+dy,a=Math.atan2(dy,dx),head=Math.min(5,len*.4);
+  return `M${x.toFixed(2)} ${y.toFixed(2)}L${ex.toFixed(2)} ${ey.toFixed(2)}M${(ex-head*Math.cos(a-.5)).toFixed(2)} ${(ey-head*Math.sin(a-.5)).toFixed(2)}L${ex.toFixed(2)} ${ey.toFixed(2)}L${(ex-head*Math.cos(a+.5)).toFixed(2)} ${(ey-head*Math.sin(a+.5)).toFixed(2)}`;
+}
+function drawVectors(radius){
+  const visible=state.showVectors&&state.mode!=='orbit';$('vectors').style.display=visible?'':'none';$('vectorLegend').hidden=!visible;if(!visible)return;
+  const key=[state.mode,model.mE,model.mM,model.RE,radius].join('|');
+  if(key!==lastVectorKey){
+    setText('vectorLegend',state.mode==='inertia'?'Sárga: a középpont gyorsulásának levonása.':state.mode==='gravity'?'Türkiz: a Hold gravitációs gyorsulása.':'Rózsaszín: árapálygyorsulás.');
+    const entries=[],base=PHYSICS.G*model.mM/PHYSICS.distance**2;
+    for(let i=0;i<12;i++){const a=i*Math.PI/6,x=model.RE*Math.cos(a),y=model.RE*Math.sin(a),px=radius*Math.cos(a),py=radius*Math.sin(a);entries.push({x,y,px,py,t:tidalAcceleration(model,x,y),g:moonGravity(model,x,y)});}
+    let markup='';
+    if(state.mode==='inertia'){for(const e of entries)markup+=`<path d="${pathArrow(e.px,e.py,-26,0)}" stroke="#ffc45e"/>`;}
+    else if(state.mode==='gravity'){const scale=30/Math.max(...entries.map(e=>Math.hypot(e.g.x,e.g.y)));for(const e of entries)markup+=`<path d="${pathArrow(e.px,e.py,e.g.x*scale,e.g.y*scale)}" stroke="#57e0ef"/>`;}
+    else{
+    // The net field has its own scale so the much smaller differential acceleration remains visible.
+      const max=Math.max(...entries.map(e=>Math.hypot(e.t.x,e.t.y))),scale=30/max;
+      for(const e of entries)markup+=`<path d="${pathArrow(e.px,e.py,e.t.x*scale,e.t.y*scale)}" stroke="#ff8bb6"/>`;
+    }
+    $('vectors').innerHTML=markup;lastVectorKey=key;
+  }
+}
+function draw(){
+  const earthR=50*state.earthSize,moonR=25*state.moonSize*state.moonDrawScale,D=262;
+  const rE=D*model.q/(1+model.q),rM=D/(1+model.q);
+  // Fit both enlarged bodies and the tide without changing the center-distance ratio.
+  const fit=Math.min(1,250/Math.max(rE+earthR*1.32,rM+moonR));
+  const theta=state.theta,c=Math.cos(theta),s=-Math.sin(theta),ex=300-rE*fit*c,ey=304-rE*fit*s,mx=300+rM*fit*c,my=304+rM*fit*s;
+  const er=earthR*fit,mr=moonR*fit;
+  setAttrs($('earthOrbit'),{r:rE*fit});setAttrs($('moonOrbit'),{r:rM*fit});
+  $('earthOrbit').style.display=Math.abs(model.q-1)<1e-8?'none':'';
+  $('moonOrbit').setAttribute('stroke',Math.abs(model.q-1)<1e-8?'#5eb9ff':'#a4a4a4');
+  $('orbits').style.display=state.showOrbits?'':'none';$('connectingLine').style.display=state.showOrbits?'':'none';
+  setAttrs($('connectingLine'),{x1:ex,y1:ey,x2:mx,y2:my});
+  $('earthBody').setAttribute('transform',`translate(${ex} ${ey})`);$('earthSpin').setAttribute('transform',`rotate(${state.spin*180/Math.PI}) scale(${er})`);$('earthOutline').setAttribute('r',er);
+  $('moonBody').setAttribute('transform',`translate(${mx} ${my})`);$('moonImage').setAttribute('transform',`rotate(${-theta*180/Math.PI+90}) scale(${mr})`);$('moonOutline').setAttribute('r',mr);
+  const gain=Math.min(1500000,.26/(model.tidalHeight/model.RE));
+  $('water').style.display=state.mode==='tide'?'':'none';
+  if(state.mode==='tide'){
+    let d='';for(let i=0;i<=100;i++){const a=i*2*Math.PI/100,r=er*(1+gain*tideElevation(model,a)/model.RE),x=r*Math.cos(a),y=r*Math.sin(a);d+=(i?'L':'M')+x.toFixed(3)+' '+y.toFixed(3);}
+    $('water').setAttribute('d',d+'Z');$('water').setAttribute('transform',`rotate(${-theta*180/Math.PI})`);
+  }
+  drawVectors(er);$('vectors').setAttribute('transform',`translate(${ex} ${ey}) rotate(${-theta*180/Math.PI})`);
+  // Both labels keep a fixed offset below their body throughout the orbit.
+  // The fit margin reserves room for these labels, so no side-switching is needed.
+  for(const [id,x,y,r]of [['earthLabel',ex,ey,er],['moonLabel',mx,my,mr]])setAttrs($(id),{x,y:y+r+25,'text-anchor':'middle'});
+}
+function bindMass(body,min,max){
+  const number=$('mass'+body+'Number'),range=$('mass'+body),name=body==='Earth'?'earthMass':'moonMass';
+  const apply=value=>{if(!Number.isFinite(value)||value<min||value>max){$('validation').textContent=`A tömeg ${fmt(min,3)} és ${fmt(max)} földtömeg között adható meg.`;number.setAttribute('aria-invalid','true');return;}number.removeAttribute('aria-invalid');$('validation').textContent='';updateMasses(body==='Earth'?value:state.earthMass,body==='Moon'?value:state.moonMass);};
+  number.addEventListener('change',()=>apply(number.value===''?NaN:Number(number.value)));
+  range.addEventListener('input',()=>apply(body==='Moon'?.001*Math.exp(Number(range.value)/1000*Math.log(2000)):Number(range.value)));
+}
+bindMass('Earth',.1,2);bindMass('Moon',.001,2);
+$('ratio').addEventListener('input',()=>{updateMasses(state.earthMass,state.earthMass*sliderToRatio(Number($('ratio').value)));});
+$('equalPreset').addEventListener('click',()=>choosePreset(true));$('realPreset').addEventListener('click',()=>choosePreset(false));
+for(const body of ['Earth','Moon'])$('radius'+body).addEventListener('input',()=>{state[body==='Earth'?'earthSize':'moonSize']=Number($('radius'+body).value)/100;updateReadouts();});
+$('linkSize').addEventListener('change',()=>{state.linkSize=$('linkSize').checked;updateReadouts();});
+for(const radio of document.querySelectorAll('input[name=mode]'))radio.addEventListener('change',()=>{if(radio.checked){state.mode=radio.value;updateReadouts();}});
+for(const id of ['showOrbits','showVectors','spinEarth'])$(id).addEventListener('change',()=>{state[id]=$(id).checked;lastVectorKey='';draw();});
+$('play').addEventListener('click',()=>{state.running=!state.running;lastTime=null;updateReadouts();});
+$('restart').addEventListener('click',()=>{state.theta=0;state.spin=0;lastTime=null;draw();});
+$('speed').addEventListener('input',()=>{state.speed=Number($('speed').value);$('speedValue').textContent=fmt(state.speed,Number.isInteger(state.speed)?0:2)+'×';});
+$('toggleSystem').addEventListener('click',()=>{
+  basicPreset=BASIC_PRESETS[(BASIC_PRESETS.indexOf(basicPreset)+1)%BASIC_PRESETS.length];
+  if(basicPreset==='middle')chooseIntermediatePreset(false);else choosePreset(basicPreset==='equal',false);
+});
+$('openDetails').addEventListener('click',openDetails);
+$('backToBasic').addEventListener('click',backToBasic);
+$('openExplanations').addEventListener('click',()=>{$('explanations').showModal();lastTime=null;});
+$('closeExplanations').addEventListener('click',()=>{$('explanations').close();});
+$('explanations').addEventListener('close',()=>{lastTime=null;});
+document.addEventListener('visibilitychange',()=>{lastTime=null;});
+function animate(now){
+  if(lastTime!==null&&state.running&&!document.hidden&&!$('explanations').open){const elapsed=Math.min((now-lastTime)/1000,.1),simulationSeconds=elapsed*state.speed*BASE_PERIOD/24;state.theta=(state.theta+model.omega*simulationSeconds)%(2*Math.PI);if(state.spinEarth)state.spin=(state.spin-2*Math.PI*simulationSeconds/PHYSICS.earthSpin)%(2*Math.PI);draw();}
+  lastTime=now;window.requestAnimationFrame(animate);
+}
+updateReadouts();window.requestAnimationFrame(animate);
+</script>
+</body>
+</html>
